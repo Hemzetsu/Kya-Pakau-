@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Kya Pakau?" />
+  <meta name="theme-color" content="#7F50CD" />
+  <title>Kya Pakau? — Smart Meal Prep</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F0EEE9; /* Pantone 11-4201 Cloud Dancer */
+      --surface: #FFFFFF;
+      --surface-soft: #E6E3DC;
+      --text: #221C2E;
+      --muted: #665E73;
+      --primary: #7F50CD;
+      --primary-dark: #6338AC;
+      --primary-soft: #EFE8FA;
+      --accent: #C77C2A;
+      --accent-soft: #FBF1E1;
+      --heart: #D93E7A;
+      --heart-soft: #FCE8F0;
+      --danger: #C93B4B;
+      --danger-soft: #FBE9EB;
+      --border: #DFDBD2;
+      --shadow: 0 6px 20px rgba(68, 42, 112, 0.08);
+      --radius: 20px;
+      --font-display: "Fredoka", ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-body);
+      background: #E2DED6;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0,0,0,0.08);
+    }
+
+    /* Onboarding Wizard Shell */
+    .wizard-screen {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: calc(16px + var(--safe-top)) 18px calc(22px + var(--safe-bottom));
+    }
+
+    .wizard-screen.active {
+      display: flex;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .wizard-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--primary);
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .step-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .wizard-title {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      margin-bottom: 8px;
+    }
+
+    .wizard-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .wizard-body {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 16px;
+    }
+
+    .wizard-footer {
+      display: flex;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+
+    /* Big Choice Cards for Onboarding */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .choice-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .choice-card:active { transform: scale(0.97); }
+
+    .choice-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .choice-card .c-emoji { font-size: 26px; line-height: 1; }
+    .choice-card .c-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .choice-card .c-sub { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+
+    .day-pill-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    .day-pill {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 8px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.14s ease;
+    }
+
+    .day-pill.selected {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .name-input {
+      width: 100%;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 15px 16px;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .name-input:focus { border-color: var(--primary); }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Main App Header */
+    .main-shell {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .main-shell.active { display: flex; }
+
+    h1, h2, h3, h4, .wizard-title, .brand-mini, .btn, .day-name, .day-pill, .stat-tile .num {
+      font-family: var(--font-display);
+      letter-spacing: 0.005em;
+    }
+
+    input, select, button, textarea {
+      font-family: inherit;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(240, 238, 233, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: calc(13px + var(--safe-top)) 16px 11px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand p { font-size: 11px; color: var(--muted); }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      height: 33px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .main {
+      flex: 1;
+      padding: 15px 15px calc(92px + var(--safe-bottom));
+      overflow-y: auto;
+    }
+
+    .view { display: none; animation: fadeUp 0.18s ease; }
+    .view.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .section-head h2 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .section-sub { font-size: 13px; color: var(--muted); line-height: 1.4; margin-bottom: 12px; }
+
+    /* Shared UI */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .chips-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .chip.heart.active { background: var(--heart); border-color: var(--heart); color: #fff; }
+
+    .btn {
+      border: none;
+      border-radius: 13px;
+      padding: 12px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary-dark); }
+    .btn-heart-soft { background: var(--heart-soft); color: var(--heart); }
+    .btn-heart { background: var(--heart); color: #fff; }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
+    .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    /* Recommendation Cards (Page 8) */
+    .rec-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 13px;
+    }
+
+    .rec-banner {
+      padding: 15px 15px 13px;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .rec-banner h3 { font-size: 17px; font-weight: 800; line-height: 1.2; }
+    .rec-banner .sub { font-size: 12px; opacity: 0.92; margin-top: 2px; }
+    .rec-emoji { font-size: 34px; line-height: 1; }
+
+    .score-pill {
+      background: rgba(255,255,255,0.22);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .rec-body { padding: 12px 14px 13px; }
+
+    .rec-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+
+    .stat-mini {
+      background: var(--surface-soft);
+      border-radius: 9px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+    .stat-mini strong { display: block; font-size: 12.5px; }
+    .stat-mini span { font-size: 10px; color: var(--muted); }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .mini-tag {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .mini-tag.algo { background: var(--accent-soft); color: #92400E; }
+
+    .rec-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 7px;
+    }
+
+    /* Plan & Grocery */
+    .summary-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat-tile .num { font-size: 15.5px; font-weight: 800; color: var(--primary); }
+    .stat-tile .lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .day-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .day-name { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+
+    .meal-row-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0; color: #fff;
+    }
+
+    .grocery-group-title {
+      font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--muted); margin: 12px 2px 6px; display: flex; justify-content: space-between;
+    }
+
+    .check-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .check-item.checked { opacity: 0.55; }
+    .check-item.checked .item-name { text-decoration: line-through; }
+
+    .checkbox {
+      width: 21px; height: 21px; border-radius: 6px;
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; color: transparent; font-size: 12px; font-weight: 800;
+    }
+    .check-item.checked .checkbox { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .item-name { font-size: 13.5px; font-weight: 600; flex: 1; min-width: 0; }
+    .item-qty {
+      font-size: 11.5px; font-weight: 700; color: var(--primary-dark);
+      background: var(--primary-soft); padding: 3px 7px; border-radius: 999px; white-space: nowrap;
+    }
+    .price-pill {
+      border: 1px solid var(--border); background: var(--surface-soft);
+      border-radius: 8px; padding: 3px 6px; font-size: 11.5px; font-weight: 700;
+      width: 68px; text-align: right; color: var(--text);
+    }
+    .pantry-badge {
+      font-size: 10px; font-weight: 700; color: #92400E;
+      background: var(--accent-soft); padding: 2px 6px; border-radius: 999px;
+    }
+
+    .budget-bar-track {
+      width: 100%; height: 8px; background: var(--surface-soft);
+      border-radius: 999px; overflow: hidden; margin: 8px 0 6px;
+    }
+    .budget-bar-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.25s ease; }
+    .budget-bar-fill.over { background: var(--danger); }
+
+    .market-breakdown-row {
+      display: flex; justify-content: space-between; font-size: 12.5px;
+      padding: 4px 0; border-bottom: 1px dashed var(--border);
+    }
+    .market-breakdown-row:last-child { border-bottom: none; }
+
+    .input-row { display: flex; gap: 7px; margin-bottom: 10px; }
+    .input-row input, .input-row select {
+      border: 1px solid var(--border); background: var(--surface);
+      border-radius: 11px; padding: 9px 11px; font-size: 13.5px; color: var(--text); outline: none;
+    }
+    .input-row input { flex: 1; min-width: 0; }
+
+    .seg { display: inline-flex; background: var(--surface-soft); border-radius: 10px; padding: 3px; gap: 2px; }
+    .seg button {
+      border: none; background: transparent; padding: 5px 10px;
+      border-radius: 8px; font-size: 12.5px; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .seg button.active { background: var(--surface); color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+    /* Global Search */
+    .global-search-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4EFFC 100%);
+      border: 1px solid #D8C9F2;
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-top: 16px;
+      box-shadow: var(--shadow);
+    }
+    .global-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .global-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 13px; overflow: hidden; cursor: pointer;
+    }
+    .global-card img { width: 100%; height: 96px; object-fit: cover; display: block; background: var(--surface-soft); }
+    .global-card-body { padding: 7px 8px 9px; font-size: 12px; font-weight: 700; line-height: 1.3; }
+
+    /* Profile Setup Steps List */
+    .pref-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .pref-row strong { font-size: 14px; display: block; }
+    .pref-row span { font-size: 12px; color: var(--muted); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 460px;
+      background: rgba(240, 238, 233, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(10px + var(--safe-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 600; padding: 4px 2px; cursor: pointer; position: relative;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn svg { width: 21px; height: 21px; }
+    .nav-badge {
+      position: absolute; top: 0; right: 20%;
+      background: var(--primary); color: #fff; font-size: 10px; font-weight: 700;
+      min-width: 17px; height: 17px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0 4px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,20,0.45);
+      z-index: 50; display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 460px; max-height: 90vh;
+      background: var(--bg); border-radius: 24px 24px 0 0;
+      padding: 15px 17px calc(22px + var(--safe-bottom));
+      overflow-y: auto; animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(24px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+    .modal-handle { width: 38px; height: 4px; border-radius: 99px; background: #CFCBC0; margin: 0 auto 12px; }
+
+    .step-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 13px; padding: 12px 13px; margin-bottom: 8px;
+      display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
+    }
+    .step-card.done { opacity: 0.55; }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--primary-soft); color: var(--primary-dark);
+      font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .step-card.done .step-num { background: var(--primary); color: #fff; }
+    .step-text { font-size: 14px; line-height: 1.45; flex: 1; }
+
+    .toast {
+      position: fixed; top: calc(64px + var(--safe-top)); left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #3B2763; color: #fff; padding: 9px 15px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; z-index: 60; opacity: 0; pointer-events: none;
+      transition: all 0.2s ease; white-space: nowrap; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .empty-state {
+      text-align: center; padding: 30px 18px; background: var(--surface);
+      border: 1px dashed var(--border); border-radius: 18px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ========== 7-STEP ONBOARDING WIZARD (LEADING TO PAGE 8: RECOMMENDATIONS) ========== -->
+    <div class="wizard-screen active" id="wizardScreen">
+      <div class="wizard-top">
+        <div class="brand-mini">
+          <div class="brand-badge">🍲</div>
+          <span>Kya Pakau?</span>
+        </div>
+        <button class="icon-btn" id="wizardSkipBtn">Skip to Recipes</button>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="wizardProgress" style="width: 14%;"></div>
+      </div>
+
+      <div class="wizard-body" id="wizardBody"></div>
+
+      <div class="wizard-footer">
+        <button class="btn btn-outline" id="wizardBackBtn" style="flex:0.8;">← Back</button>
+        <button class="btn btn-primary" id="wizardNextBtn" style="flex:1.6;">Next →</button>
+      </div>
+    </div>
+
+    <!-- ========== PAGE 8+: MAIN APP SHELL ========== -->
+    <div class="main-shell" id="mainShell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-badge">🍲</div>
+          <div>
+            <h1>Kya Pakau?</h1>
+            <p id="greetingSub">Your personalized meal prep</p>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="icon-btn" id="openInstallBtn">📲 iPhone</button>
+        </div>
+      </header>
+
+      <main class="main">
+        <!-- TAB 1: PAGE 8 — RECOMMENDED RECIPES -->
+        <section class="view active" id="view-recs">
+          <div class="section-head">
+            <h2 id="recsHeading">For You</h2>
+            <button class="btn btn-soft btn-sm" id="autoFillPlanBtn">Auto-Plan Days</button>
+          </div>
+          <p class="section-sub" id="algoSub">Ranked by your diet, appliances, budget, pantry, and liked recipes. Remove any meal to replace it instantly.</p>
+
+          <div class="chips-scroll" id="cuisineChips"></div>
+          <div class="chips-scroll" id="recsFilterBar">
+            <button class="chip heart" id="onlyFavsChip">❤️ Favorites (0)</button>
+            <button class="chip" id="resetRemovedChip">↺ Restore Removed</button>
+          </div>
+
+          <div id="recsContainer"></div>
+
+          <!-- Live International Search (TheMealDB Free API) -->
+          <div class="global-search-card">
+            <div class="section-head" style="margin-bottom:4px;">
+              <h2 style="font-size:15px;">🌍 Search 790+ Global Recipes</h2>
+              <span style="font-size:10.5px; font-weight:700; color:var(--primary-dark); background:var(--primary-soft); padding:2px 7px; border-radius:999px;">TheMealDB</span>
+            </div>
+            <p class="section-sub" style="margin-bottom:8px; font-size:11.5px;">Search live by ingredient or cuisine (needs internet; built-in recipes work offline).</p>
+            <form class="input-row" id="globalSearchForm" style="margin-bottom:7px;">
+              <select id="globalSearchMode" aria-label="Search type" style="width:105px;">
+                <option value="ingredient">Ingredient</option>
+                <option value="area">Cuisine</option>
+                <option value="name">Name</option>
+              </select>
+              <input type="text" id="globalSearchInput" placeholder="e.g. chicken, salmon, rice" />
+              <button class="btn btn-primary btn-sm" type="submit">Go</button>
+            </form>
+            <div class="chips-scroll" id="globalQuickChips" style="margin-bottom:2px;">
+              <button type="button" class="chip" data-gm="ingredient" data-gq="chicken_breast">Chicken</button>
+              <button type="button" class="chip" data-gm="ingredient" data-gq="beef">Beef</button>
+              <button type="button" class="chip" data-gm="ingredient" data-gq="salmon">Seafood</button>
+              <button type="button" class="chip" data-gm="ingredient" data-gq="rice">Rice</button>
+              <button type="button" class="chip" data-gm="area" data-gq="Italian">Italian</button>
+              <button type="button" class="chip" data-gm="area" data-gq="Chinese">Chinese</button>
+              <button type="button" class="chip" data-gm="area" data-gq="Japanese">Japanese</button>
+              <button type="button" class="chip" data-gm="area" data-gq="Egyptian">Arabic</button>
+              <button type="button" class="chip" data-gm="area" data-gq="Turkish">Turkish</button>
+            </div>
+            <div id="globalResultsContainer"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: WEEKLY PLAN -->
+        <section class="view" id="view-plan">
+          <div class="section-head">
+            <h2>Your Meal Days</h2>
+            <button class="btn btn-primary btn-sm" id="regeneratePlanBtn">↻ Re-Build</button>
+          </div>
+          <div class="card" style="padding:12px 13px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:13px; font-weight:700;">Servings per meal</div>
+                <div style="font-size:11.5px; color:var(--muted);">Updates grocery quantities</div>
+              </div>
+              <div class="seg" id="planServingsSeg">
+                <button data-srv="1">1</button>
+                <button data-srv="2">2</button>
+                <button data-srv="4">4</button>
+                <button data-srv="6">6</button>
+              </div>
+            </div>
+          </div>
+          <div class="summary-strip" id="planSummary"></div>
+          <div id="planDaysContainer"></div>
+        </section>
+
+        <!-- TAB 3: GROCERY & BUDGET -->
+        <section class="view" id="view-grocery">
+          <div class="section-head">
+            <h2>Grocery & Budget</h2>
+            <button class="btn btn-soft btn-sm" id="clearCheckedBtn">Clear Done</button>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:10px;">
+            <button class="btn btn-primary btn-sm" id="shareWhatsAppBtn">💬 WhatsApp List</button>
+            <button class="btn btn-outline btn-sm" id="copyListBtn">📋 Copy List</button>
+          </div>
+          <form class="input-row" id="addCustomItemForm">
+            <input type="text" id="customItemInput" placeholder="Add extra item (e.g. Chai patti)" required />
+            <select id="customItemCategory" aria-label="Category">
+              <option value="Sabzi & Fruit">Sabzi</option>
+              <option value="Chicken / Gosht / Seafood">Meat/Fish</option>
+              <option value="Dairy & Bakery">Dairy</option>
+              <option value="Dry Rashan & Daalein">Rashan</option>
+              <option value="Masalay & Oils">Masalay</option>
+              <option value="Sauces & Global Pantry">Global</option>
+            </select>
+            <button class="btn btn-primary btn-sm" type="submit">+</button>
+          </form>
+          <div id="groceryBudgetCard"></div>
+          <div id="groceryContainer"></div>
+        </section>
+
+        <!-- TAB 4: PROFILE / EDIT PAGES 1–7 -->
+        <section class="view" id="view-profile">
+          <div class="section-head">
+            <h2>Your Setup</h2>
+            <button class="btn btn-soft btn-sm" id="restartWizardBtn">Run Full Setup</button>
+          </div>
+          <p class="section-sub">Tap any page below to change your choices—Kya Pakau? immediately updates your recommendations and budget.</p>
+          <div id="profileStepsList"></div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button class="nav-btn active" data-tab="recs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"/></svg>
+          <span>For You</span>
+        </button>
+        <button class="nav-btn" data-tab="plan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Plan</span>
+          <span class="nav-badge" id="planCountBadge" style="display:none;">0</span>
+        </button>
+        <button class="nav-btn" data-tab="grocery">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+          <span>Grocery</span>
+          <span class="nav-badge" id="groceryCountBadge" style="display:none;">0</span>
+        </button>
+        <button class="nav-btn" data-tab="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span>Setup</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Cook Mode / Recipe Detail Modal -->
+  <div class="modal-backdrop" id="cookModal">
+    <div class="modal-sheet" id="cookModalContent"></div>
+  </div>
+
+  <!-- iPhone Install Modal -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="section-head">
+        <h2>Install Kya Pakau? on iPhone</h2>
+        <button class="btn btn-outline btn-sm" id="closeInstallBtn">Close</button>
+      </div>
+      <p class="section-sub">Runs directly in iPhone Safari—no laptop or App Store needed.</p>
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-text">Host this single HTML file for free from Safari (e.g. GitHub Pages or Netlify Drop).</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-text">Open the link in <strong>Safari</strong>, tap <strong>Share</strong> (square with arrow up).</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-text">Tap <strong>Add to Home Screen</strong>. It launches full-screen and saves your profile, favorites, plan, and grocery list offline.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+    const DIET_OPTIONS = [
+      { id: "Halal", emoji: "🕌", title: "Halal", sub: "100% halal ingredients" },
+      { id: "Non-Pork", emoji: "🚫", title: "Non-Pork", sub: "Strictly pork-free" },
+      { id: "Vegan", emoji: "🌱", title: "Vegan", sub: "Plant-only, no dairy/eggs" },
+      { id: "Vegetarian", emoji: "🥗", title: "Vegetarian", sub: "No meat or seafood" },
+      { id: "Kosher", emoji: "✡️", title: "Kosher-Style", sub: "No pork/shellfish, no meat+dairy" },
+      { id: "Low-Carb", emoji: "🥑", title: "Low-Carb / Keto", sub: "Minimal rice, pasta, bread" },
+      { id: "Gluten-Free", emoji: "🌾", title: "Gluten-Free", sub: "No wheat, pasta, noodles" },
+      { id: "Dairy-Free", emoji: "🥛", title: "Dairy-Free", sub: "No yogurt, cheese, milk" }
+    ];
+
+    const APPLIANCE_OPTIONS = [
+      { id: "Stovetop", emoji: "🔥", title: "Stovetop / Tawa", sub: "Gas or electric burner" },
+      { id: "Air Fryer", emoji: "🌬️", title: "Air Fryer", sub: "Fast crispy meal prep" },
+      { id: "Wok / Karahi", emoji: "🍳", title: "Wok / Karahi", sub: "Stir-fries & curries" },
+      { id: "Pressure Cooker", emoji: "♨️", title: "Pressure Cooker", sub: "Fast daal & meat" },
+      { id: "Oven", emoji: "🧁", title: "Oven", sub: "Bake & roast trays" },
+      { id: "No-Cook", emoji: "🥣", title: "No-Cook", sub: "Salads, chaat & bowls" },
+      { id: "Microwave", emoji: "⚡", title: "Microwave", sub: "Quick reheat & steam" },
+      { id: "Blender", emoji: "🧃", title: "Blender / Chopper", sub: "Kebabs, pastes & sauces" }
+    ];
+
+    const PROTEIN_OPTIONS = [
+      { id: "Chicken", emoji: "🍗", title: "Chicken", sub: "Boneless, bone-in, mince" },
+      { id: "Beef", emoji: "🥩", title: "Beef", sub: "Qeema, strips & stews" },
+      { id: "Seafood", emoji: "🐟", title: "Seafood", sub: "Fish, prawns & tuna" },
+      { id: "Veg", emoji: "🫘", title: "Veg / Daal", sub: "Chickpeas, lentils, veggies" },
+      { id: "Eggs", emoji: "🥚", title: "Eggs", sub: "Quick high-protein staple" }
+    ];
+
+    const CATEGORY_ORDER = [
+      "Sabzi & Fruit",
+      "Chicken / Gosht / Seafood",
+      "Dairy & Bakery",
+      "Dry Rashan & Daalein",
+      "Masalay & Oils",
+      "Sauces & Global Pantry"
+    ];
+
+    const PANTRY_ITEMS = [
+      { name: "Pyaaz (Onion)", category: "Sabzi & Fruit" },
+      { name: "Tamatar (Tomato)", category: "Sabzi & Fruit" },
+      { name: "Lehsan-Adrak Paste", category: "Sabzi & Fruit" },
+      { name: "Capsicum & Carrot", category: "Sabzi & Fruit" },
+      { name: "Palak (Spinach)", category: "Sabzi & Fruit" },
+      { name: "Cucumber (Kheera)", category: "Sabzi & Fruit" },
+      { name: "Hari Mirch & Dhania", category: "Sabzi & Fruit" },
+      { name: "Lemon", category: "Sabzi & Fruit" },
+      { name: "Matar (Peas)", category: "Sabzi & Fruit" },
+      { name: "Chicken Boneless", category: "Chicken / Gosht / Seafood" },
+      { name: "Chicken Bone-in", category: "Chicken / Gosht / Seafood" },
+      { name: "Beef Qeema", category: "Chicken / Gosht / Seafood" },
+      { name: "Fish Fillets", category: "Chicken / Gosht / Seafood" },
+      { name: "Prawns (Shrimp)", category: "Chicken / Gosht / Seafood" },
+      { name: "Eggs", category: "Dairy & Bakery" },
+      { name: "Dahi (Yogurt)", category: "Dairy & Bakery" },
+      { name: "Mozzarella / Cheddar", category: "Dairy & Bakery" },
+      { name: "Basmati Rice", category: "Dry Rashan & Daalein" },
+      { name: "Chakki Atta", category: "Dry Rashan & Daalein" },
+      { name: "Daal Mash", category: "Dry Rashan & Daalein" },
+      { name: "Daal Chana", category: "Dry Rashan & Daalein" },
+      { name: "White Chana (Chickpeas)", category: "Dry Rashan & Daalein" },
+      { name: "Pasta (Penne / Spaghetti)", category: "Dry Rashan & Daalein" },
+      { name: "Noodles (Egg / Ramen)", category: "Dry Rashan & Daalein" },
+      { name: "Rolled Oats", category: "Dry Rashan & Daalein" },
+      { name: "Cooking Oil", category: "Masalay & Oils" },
+      { name: "Basic Masalay (Haldi, Mirch, Zeera)", category: "Masalay & Oils" },
+      { name: "Garam Masala", category: "Masalay & Oils" },
+      { name: "Tikka Masala", category: "Masalay & Oils" },
+      { name: "Karahi Masala", category: "Masalay & Oils" },
+      { name: "Chaat Masala", category: "Masalay & Oils" },
+      { name: "Soy Sauce", category: "Sauces & Global Pantry" },
+      { name: "Vinegar / Rice Vinegar", category: "Sauces & Global Pantry" },
+      { name: "Sesame Oil", category: "Sauces & Global Pantry" },
+      { name: "Chilli Oil / Gochujang", category: "Sauces & Global Pantry" },
+      { name: "Olive Oil", category: "Sauces & Global Pantry" },
+      { name: "Cornflour", category: "Sauces & Global Pantry" },
+      { name: "Honey / Brown Sugar", category: "Sauces & Global Pantry" },
+      { name: "Canned Tomatoes / Paste", category: "Sauces & Global Pantry" }
+    ];
+
+    const DEFAULT_UNIT_PRICES = {
+      "Chicken Boneless__g": 0.95,
+      "Chicken Bone-in__g": 0.65,
+      "Beef Qeema__g": 1.35,
+      "Fish Fillets__g": 1.6,
+      "Prawns (Shrimp)__g": 2.4,
+      "Eggs__pc": 30,
+      "Dahi (Yogurt)__g": 0.25,
+      "Mozzarella / Cheddar__g": 1.8,
+      "Basmati Rice__g": 0.36,
+      "Daal Mash__g": 0.55,
+      "Daal Chana__g": 0.32,
+      "White Chana (Chickpeas)__g": 0.38,
+      "Chakki Atta__g": 0.14,
+      "Rolled Oats__g": 0.6,
+      "Pasta (Penne / Spaghetti)__g": 0.45,
+      "Noodles (Egg / Ramen)__g": 0.5,
+      "Pyaaz (Onion)__pc": 25,
+      "Tamatar (Tomato)__pc": 25,
+      "Cucumber (Kheera)__pc": 20,
+      "Lemon__pc": 15,
+      "Palak (Spinach)__g": 0.18,
+      "Matar (Peas)__g": 0.3,
+      "Capsicum & Carrot__g": 0.32,
+      "Hari Mirch & Dhania__bunch": 30,
+      "Lehsan-Adrak Paste__tsp": 12,
+      "Lehsan-Adrak Paste__tbsp": 30,
+      "Cooking Oil__tbsp": 10,
+      "Cooking Oil__tsp": 4,
+      "Olive Oil__tbsp": 45,
+      "Sesame Oil__tsp": 20,
+      "Soy Sauce__tbsp": 18,
+      "Vinegar / Rice Vinegar__tsp": 6,
+      "Vinegar / Rice Vinegar__tbsp": 16,
+      "Chilli Oil / Gochujang__tsp": 25,
+      "Cornflour__tsp": 5,
+      "Honey / Brown Sugar__tsp": 15,
+      "Honey / Brown Sugar__tbsp": 40,
+      "Canned Tomatoes / Paste__g": 0.6,
+      "Basic Masalay (Haldi, Mirch, Zeera)__tbsp": 15,
+      "Garam Masala__tsp": 12,
+      "Tikka Masala__tbsp": 25,
+      "Karahi Masala__tbsp": 25,
+      "Chaat Masala__tsp": 8
+    };
+
+    const RECIPES = [
+      {
+        id: "tikka_bowl", name: "Chicken Tikka Rice Bowl", cuisine: "Pakistani", emoji: "🍗",
+        gradient: "linear-gradient(135deg, #7F50CD 0%, #A47EE8 100%)",
+        prepMins: 30, costPerServing: 290, calories: 510, proteinG: 42,
+        proteinType: "Chicken", diets: ["Halal", "Non-Pork", "Gluten-Free"],
+        appliances: ["Stovetop", "Air Fryer", "Wok / Karahi"],
+        tags: ["High-Protein", "Batch Prep", "Lunch Box"],
+        ingredients: [
+          { name: "Chicken Boneless", qty: 180, unit: "g", category: "Chicken / Gosht / Seafood" },
+          { name: "Dahi (Yogurt)", qty: 40, unit: "g", category: "Dairy & Bakery" },
+          { name: "Tikka Masala", qty: 1, unit: "tbsp", category: "Masalay & Oils" },
+          { name: "Lehsan-Adrak Paste", qty: 1, unit: "tsp", category: "Sabzi & Fruit" },
+          { name: "Basmati Rice", qty: 75, unit: "g", category: "Dry Rashan & Daalein" },
+          { name: "Lemon", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Cooking Oil", qty: 1, unit: "tbsp", category: "Masalay & Oils" }
+        ],
+        steps: [
+          "Marinate cubed chicken with dahi, tikka masala, lehsan-adrak, and lemon juice for 15+ minutes.",
+          "Boil soaked basmati rice with salt and a pinch of zeera until fluffy.",
+          "Cook chicken on a hot tawa or air fry at 190°C for 12–14 min until lightly charred.",
+          "Box rice and tikka together for 3–4 days of grab-and-go meal prep."
+        ]
+      },
+      {
+        id: "chicken_karahi", name: "Quick Chicken Karahi", cuisine: "Pakistani", emoji: "🥘",
+        gradient: "linear-gradient(135deg, #991B1B 0%, #DC2626 100%)",
+        prepMins: 30, costPerServing: 310, calories: 430, proteinG: 36,
+        proteinType: "Chicken", diets: ["Halal", "Non-Pork", "Kosher", "Low-Carb", "Gluten-Free", "Dairy-Free"],
+        appliances: ["Stovetop", "Wok / Karahi"],
+        tags: ["Classic Desi", "High-Protein", "One-Pot"],
+        ingredients: [
+          { name: "Chicken Bone-in", qty: 220, unit: "g", category: "Chicken / Gosht / Seafood" },
+          { name: "Tamatar (Tomato)", qty: 2, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Lehsan-Adrak Paste", qty: 1, unit: "tbsp", category: "Sabzi & Fruit" },
+          { name: "Karahi Masala", qty: 1, unit: "tbsp", category: "Masalay & Oils" },
+          { name: "Hari Mirch & Dhania", qty: 1, unit: "bunch", category: "Sabzi & Fruit" },
+          { name: "Cooking Oil", qty: 1.5, unit: "tbsp", category: "Masalay & Oils" }
+        ],
+        steps: [
+          "Fry chicken in oil with lehsan-adrak paste until color turns golden.",
+          "Add halved tomatoes, cover, and cook 8 minutes until soft.",
+          "Crush tomatoes, stir in karahi masala, and bhuno on high heat until glossy.",
+          "Top with hari mirch and fresh dhania."
+        ]
+      },
+      {
+        id: "daal_mash", name: "Bhuni Daal Mash", cuisine: "Pakistani", emoji: "🥣",
+        gradient: "linear-gradient(135deg, #B45309 0%, #D97706 100%)",
+        prepMins: 30, costPerServing: 140, calories: 380, proteinG: 18,
+        proteinType: "Veg", diets: ["Halal", "Non-Pork", "Vegan", "Vegetarian", "Kosher", "Gluten-Free", "Dairy-Free"],
+        appliances: ["Stovetop", "Pressure Cooker", "Wok / Karahi"],
+        tags: ["Budget", "Classic Desi", "One-Pot"],
+        ingredients: [
+          { name: "Daal Mash", qty: 90, unit: "g", category: "Dry Rashan & Daalein" },
+          { name: "Pyaaz (Onion)", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Tamatar (Tomato)", qty: 1, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Lehsan-Adrak Paste", qty: 1, unit: "tsp", category: "Sabzi & Fruit" },
+          { name: "Hari Mirch & Dhania", qty: 1, unit: "bunch", category: "Sabzi & Fruit" },
+          { name: "Basic Masalay (Haldi, Mirch, Zeera)", qty: 1, unit: "tbsp", category: "Masalay & Oils" },
+          { name: "Cooking Oil", qty: 1, unit: "tbsp", category: "Masalay & Oils" }
+        ],
+        steps: [
+          "Soak daal mash 20 min, then boil with haldi until 85% tender.",
+          "Fry pyaaz, add lehsan-adrak and tamatar, and cook with basic masalay.",
+          "Fold in daal, simmer 8 minutes, and finish with hari mirch and dhania."
+        ]
+      },
+      {
+        id: "qeema_matar", name: "Healthy Qeema Matar", cuisine: "Pakistani", emoji: "🍛",
+        gradient: "linear-gradient(135deg, #7C2D12 0%, #C2410C 100%)",
+        prepMins: 40, costPerServing: 360, calories: 440, proteinG: 34,
+        proteinType: "Beef", diets: ["Halal", "Non-Pork", "Kosher", "Low-Carb", "Gluten-Free", "Dairy-Free"],
+        appliances: ["Stovetop", "Pressure Cooker", "Wok / Karahi"],
+        tags: ["High-Protein", "Batch Prep", "Freezer"],
+        ingredients: [
+          { name: "Beef Qeema", qty: 160, unit: "g", category: "Chicken / Gosht / Seafood" },
+          { name: "Matar (Peas)", qty: 60, unit: "g", category: "Sabzi & Fruit" },
+          { name: "Pyaaz (Onion)", qty: 1, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Tamatar (Tomato)", qty: 1, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Lehsan-Adrak Paste", qty: 1, unit: "tbsp", category: "Sabzi & Fruit" },
+          { name: "Garam Masala", qty: 0.5, unit: "tsp", category: "Masalay & Oils" },
+          { name: "Basic Masalay (Haldi, Mirch, Zeera)", qty: 1, unit: "tbsp", category: "Masalay & Oils" },
+          { name: "Cooking Oil", qty: 1, unit: "tbsp", category: "Masalay & Oils" }
+        ],
+        steps: [
+          "Brown sliced pyaaz, lehsan-adrak, and lean beef qeema.",
+          "Add tomatoes and basic masalay; cover and simmer 15 minutes.",
+          "Stir in matar and simmer 8 minutes until tender; finish with garam masala."
+        ]
+      },
+      {
+        id: "chana_chaat", name: "Vegan Chana Chaat Bowl", cuisine: "Pakistani", emoji: "🥗",
+        gradient: "linear-gradient(135deg, #15803D 0%, #16A34A 100%)",
+        prepMins: 10, costPerServing: 145, calories: 320, proteinG: 14,
+        proteinType: "Veg", diets: ["Halal", "Non-Pork", "Vegan", "Vegetarian", "Kosher", "Gluten-Free", "Dairy-Free"],
+        appliances: ["No-Cook"],
+        tags: ["Quick", "Budget", "Lunch Box"],
+        ingredients: [
+          { name: "White Chana (Chickpeas)", qty: 120, unit: "g", category: "Dry Rashan & Daalein" },
+          { name: "Pyaaz (Onion)", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Tamatar (Tomato)", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Cucumber (Kheera)", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Lemon", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Chaat Masala", qty: 1, unit: "tsp", category: "Masalay & Oils" }
+        ],
+        steps: [
+          "Dice onion, tomato, and kheera.",
+          "Toss pre-boiled white chana with veggies, lemon juice, and chaat masala.",
+          "Pack chilled for a fresh zero-cook meal."
+        ]
+      },
+      {
+        id: "masala_fish", name: "Air Fryer Masala Fish", cuisine: "Pakistani", emoji: "🐟",
+        gradient: "linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%)",
+        prepMins: 22, costPerServing: 390, calories: 340, proteinG: 37,
+        proteinType: "Seafood", diets: ["Halal", "Non-Pork", "Kosher", "Low-Carb", "Gluten-Free", "Dairy-Free"],
+        appliances: ["Air Fryer", "Oven", "Stovetop"],
+        tags: ["High-Protein", "Quick", "Seafood"],
+        ingredients: [
+          { name: "Fish Fillets", qty: 180, unit: "g", category: "Chicken / Gosht / Seafood" },
+          { name: "Lemon", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Lehsan-Adrak Paste", qty: 1, unit: "tsp", category: "Sabzi & Fruit" },
+          { name: "Basic Masalay (Haldi, Mirch, Zeera)", qty: 1, unit: "tbsp", category: "Masalay & Oils" },
+          { name: "Cooking Oil", qty: 1, unit: "tsp", category: "Masalay & Oils" }
+        ],
+        steps: [
+          "Pat fish fillets dry and rub with lemon, lehsan-adrak, zeera, haldi, mirch, and oil.",
+          "Air fry at 190°C for 10–12 min (or pan-sear 3 min per side) until flaky."
+        ]
+      },
+      {
+        id: "anda_bhurji", name: "High-Protein Anda Bhurji", cuisine: "Pakistani", emoji: "🍳",
+        gradient: "linear-gradient(135deg, #0284C7 0%, #38BDF8 100%)",
+        prepMins: 15, costPerServing: 130, calories: 320, proteinG: 21,
+        proteinType: "Eggs", diets: ["Halal", "Non-Pork", "Vegetarian", "Kosher", "Low-Carb", "Gluten-Free", "Dairy-Free"],
+        appliances: ["Stovetop"],
+        tags: ["Quick", "Budget", "Nashta"],
+        ingredients: [
+          { name: "Eggs", qty: 3, unit: "pc", category: "Dairy & Bakery" },
+          { name: "Pyaaz (Onion)", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Tamatar (Tomato)", qty: 1, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Hari Mirch & Dhania", qty: 0.5, unit: "bunch", category: "Sabzi & Fruit" },
+          { name: "Basic Masalay (Haldi, Mirch, Zeera)", qty: 0.5, unit: "tbsp", category: "Masalay & Oils" },
+          { name: "Cooking Oil", qty: 1, unit: "tsp", category: "Masalay & Oils" }
+        ],
+        steps: [
+          "Sauté onion and tomato in oil with basic masalay.",
+          "Crack eggs directly in and scramble gently until soft-set; garnish with dhania."
+        ]
+      },
+      {
+        id: "cn_kung_pao", name: "Kung Pao Chicken", cuisine: "Chinese", emoji: "🥢",
+        gradient: "linear-gradient(135deg, #991B1B 0%, #B45309 100%)",
+        prepMins: 25, costPerServing: 300, calories: 440, proteinG: 40,
+        proteinType: "Chicken", diets: ["Halal", "Non-Pork", "Kosher", "Dairy-Free"],
+        appliances: ["Stovetop", "Wok / Karahi"],
+        tags: ["High-Protein", "Batch Prep", "Takeout"],
+        ingredients: [
+          { name: "Chicken Boneless", qty: 180, unit: "g", category: "Chicken / Gosht / Seafood" },
+          { name: "Capsicum & Carrot", qty: 100, unit: "g", category: "Sabzi & Fruit" },
+          { name: "Lehsan-Adrak Paste", qty: 1, unit: "tsp", category: "Sabzi & Fruit" },
+          { name: "Soy Sauce", qty: 1.5, unit: "tbsp", category: "Sauces & Global Pantry" },
+          { name: "Vinegar / Rice Vinegar", qty: 1, unit: "tbsp", category: "Sauces & Global Pantry" },
+          { name: "Honey / Brown Sugar", qty: 1, unit: "tsp", category: "Sauces & Global Pantry" },
+          { name: "Cornflour", qty: 1, unit: "tsp", category: "Sauces & Global Pantry" },
+          { name: "Cooking Oil", qty: 1, unit: "tbsp", category: "Masalay & Oils" }
+        ],
+        steps: [
+          "Toss cubed chicken with cornflour and half the soy sauce.",
+          "Whisk remaining soy sauce, vinegar, honey, cornflour, and 3 tbsp water.",
+          "Sear chicken and veggies in a hot wok, pour glaze in, and toss until glossy."
+        ]
+      },
+      {
+        id: "cn_fried_rice", name: "Veggie Egg Fried Rice", cuisine: "Chinese", emoji: "🍚",
+        gradient: "linear-gradient(135deg, #B91C1C 0%, #EF4444 100%)",
+        prepMins: 20, costPerServing: 210, calories: 470, proteinG: 20,
+        proteinType: "Eggs", diets: ["Halal", "Non-Pork", "Vegetarian", "Kosher", "Dairy-Free"],
+        appliances: ["Stovetop", "Wok / Karahi"],
+        tags: ["Quick", "One-Pot", "Lunch Box"],
+        ingredients: [
+          { name: "Basmati Rice", qty: 90, unit: "g", category: "Dry Rashan & Daalein" },
+          { name: "Eggs", qty: 2, unit: "pc", category: "Dairy & Bakery" },
+          { name: "Capsicum & Carrot", qty: 80, unit: "g", category: "Sabzi & Fruit" },
+          { name: "Pyaaz (Onion)", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Soy Sauce", qty: 1.5, unit: "tbsp", category: "Sauces & Global Pantry" },
+          { name: "Vinegar / Rice Vinegar", qty: 1, unit: "tsp", category: "Sauces & Global Pantry" },
+          { name: "Cooking Oil", qty: 1, unit: "tbsp", category: "Masalay & Oils" }
+        ],
+        steps: [
+          "Scramble eggs in a hot wok and set aside.",
+          "Stir-fry veggies on high heat 2 min, then toss in chilled rice, soy sauce, vinegar, and eggs."
+        ]
+      },
+      {
+        id: "it_arrabbiata", name: "Chicken Penne Arrabbiata", cuisine: "Italian", emoji: "🍝",
+        gradient: "linear-gradient(135deg, #166534 0%, #DC2626 100%)",
+        prepMins: 30, costPerServing: 310, calories: 520, proteinG: 37,
+        proteinType: "Chicken", diets: ["Halal", "Non-Pork"],
+        appliances: ["Stovetop"],
+        tags: ["High-Protein", "Batch Prep", "Comfort"],
+        ingredients: [
+          { name: "Pasta (Penne / Spaghetti)", qty: 85, unit: "g", category: "Dry Rashan & Daalein" },
+          { name: "Chicken Boneless", qty: 160, unit: "g", category: "Chicken / Gosht / Seafood" },
+          { name: "Canned Tomatoes / Paste", qty: 100, unit: "g", category: "Sauces & Global Pantry" },
+          { name: "Pyaaz (Onion)", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Lehsan-Adrak Paste", qty: 1, unit: "tsp", category: "Sabzi & Fruit" },
+          { name: "Olive Oil", qty: 1, unit: "tbsp", category: "Sauces & Global Pantry" },
+          { name: "Mozzarella / Cheddar", qty: 20, unit: "g", category: "Dairy & Bakery" }
+        ],
+        steps: [
+          "Boil penne al dente; reserve 3 tbsp pasta water.",
+          "Sear diced chicken in olive oil with chilli flakes and garlic.",
+          "Simmer tomato paste/puree with pasta water 6 min, toss pasta in, top with cheese."
+        ]
+      },
+      {
+        id: "it_garlic_prawns", name: "Lemon Garlic Prawns Pasta", cuisine: "Italian", emoji: "🦐",
+        gradient: "linear-gradient(135deg, #0E7490 0%, #14B8A6 100%)",
+        prepMins: 22, costPerServing: 440, calories: 470, proteinG: 32,
+        proteinType: "Seafood", diets: ["Halal", "Non-Pork", "Dairy-Free"],
+        appliances: ["Stovetop"],
+        tags: ["Quick", "Seafood", "Restaurant-Style"],
+        ingredients: [
+          { name: "Prawns (Shrimp)", qty: 130, unit: "g", category: "Chicken / Gosht / Seafood" },
+          { name: "Pasta (Penne / Spaghetti)", qty: 80, unit: "g", category: "Dry Rashan & Daalein" },
+          { name: "Olive Oil", qty: 1.5, unit: "tbsp", category: "Sauces & Global Pantry" },
+          { name: "Lehsan-Adrak Paste", qty: 1, unit: "tsp", category: "Sabzi & Fruit" },
+          { name: "Lemon", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Hari Mirch & Dhania", qty: 0.5, unit: "bunch", category: "Sabzi & Fruit" }
+        ],
+        steps: [
+          "Boil pasta al dente.",
+          "Sauté garlic and prawns in olive oil 2–3 minutes until pink.",
+          "Toss pasta with lemon juice, black pepper, a splash of pasta water, and herbs."
+        ]
+      },
+      {
+        id: "jp_teriyaki", name: "Chicken Teriyaki Bowl", cuisine: "Japanese", emoji: "🍱",
+        gradient: "linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%)",
+        prepMins: 25, costPerServing: 300, calories: 500, proteinG: 39,
+        proteinType: "Chicken", diets: ["Halal", "Non-Pork", "Kosher", "Dairy-Free"],
+        appliances: ["Stovetop", "Wok / Karahi"],
+        tags: ["High-Protein", "Batch Prep", "Lunch Box"],
+        ingredients: [
+          { name: "Chicken Boneless", qty: 175, unit: "g", category: "Chicken / Gosht / Seafood" },
+          { name: "Basmati Rice", qty: 80, unit: "g", category: "Dry Rashan & Daalein" },
+          { name: "Soy Sauce", qty: 2, unit: "tbsp", category: "Sauces & Global Pantry" },
+          { name: "Honey / Brown Sugar", qty: 1, unit: "tbsp", category: "Sauces & Global Pantry" },
+          { name: "Vinegar / Rice Vinegar", qty: 1, unit: "tsp", category: "Sauces & Global Pantry" },
+          { name: "Cornflour", qty: 1, unit: "tsp", category: "Sauces & Global Pantry" },
+          { name: "Capsicum & Carrot", qty: 70, unit: "g", category: "Sabzi & Fruit" }
+        ],
+        steps: [
+          "Whisk soy sauce, honey, vinegar, cornflour, and 3 tbsp water.",
+          "Brown cubed chicken, pour glaze in, and simmer until sticky.",
+          "Serve over fluffy rice with steamed veggies."
+        ]
+      },
+      {
+        id: "jp_vegan_noodles", name: "Sesame Soy Veg Noodles", cuisine: "Japanese", emoji: "🍜",
+        gradient: "linear-gradient(135deg, #374151 0%, #64748B 100%)",
+        prepMins: 15, costPerServing: 180, calories: 420, proteinG: 12,
+        proteinType: "Veg", diets: ["Halal", "Non-Pork", "Vegan", "Vegetarian", "Kosher", "Dairy-Free"],
+        appliances: ["Stovetop", "Microwave"],
+        tags: ["Quick", "Budget", "Vegan"],
+        ingredients: [
+          { name: "Noodles (Egg / Ramen)", qty: 90, unit: "g", category: "Dry Rashan & Daalein" },
+          { name: "Capsicum & Carrot", qty: 80, unit: "g", category: "Sabzi & Fruit" },
+          { name: "Soy Sauce", qty: 1.5, unit: "tbsp", category: "Sauces & Global Pantry" },
+          { name: "Sesame Oil", qty: 1, unit: "tsp", category: "Sauces & Global Pantry" },
+          { name: "Vinegar / Rice Vinegar", qty: 1, unit: "tsp", category: "Sauces & Global Pantry" },
+          { name: "Lehsan-Adrak Paste", qty: 1, unit: "tsp", category: "Sabzi & Fruit" }
+        ],
+        steps: [
+          "Boil noodles and flash-steam sliced veggies.",
+          "Toss with soy sauce, sesame oil, vinegar, and garlic until coated."
+        ]
+      },
+      {
+        id: "ar_shawarma", name: "Arabic Chicken Shawarma Bowl", cuisine: "Arabic", emoji: "🥙",
+        gradient: "linear-gradient(135deg, #B45309 0%, #F59E0B 100%)",
+        prepMins: 30, costPerServing: 295, calories: 480, proteinG: 40,
+        proteinType: "Chicken", diets: ["Halal", "Non-Pork", "Gluten-Free"],
+        appliances: ["Air Fryer", "Stovetop", "Oven"],
+        tags: ["High-Protein", "Batch Prep", "Lunch Box"],
+        ingredients: [
+          { name: "Chicken Boneless", qty: 180, unit: "g", category: "Chicken / Gosht / Seafood" },
+          { name: "Dahi (Yogurt)", qty: 50, unit: "g", category: "Dairy & Bakery" },
+          { name: "Olive Oil", qty: 1, unit: "tbsp", category: "Sauces & Global Pantry" },
+          { name: "Lemon", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Basmati Rice", qty: 75, unit: "g", category: "Dry Rashan & Daalein" },
+          { name: "Tamatar (Tomato)", qty: 1, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Basic Masalay (Haldi, Mirch, Zeera)", qty: 1, unit: "tbsp", category: "Masalay & Oils" }
+        ],
+        steps: [
+          "Marinate chicken in olive oil, lemon, zeera, haldi, mirch, and salt.",
+          "Air fry at 195°C for 12 minutes until charred.",
+          "Serve over yellow rice with diced tomatoes and garlic-lemon dahi."
+        ]
+      },
+      {
+        id: "ar_chickpea_salad", name: "Mediterranean Chickpea Bowl", cuisine: "Arabic", emoji: "🫒",
+        gradient: "linear-gradient(135deg, #0F766E 0%, #059669 100%)",
+        prepMins: 12, costPerServing: 180, calories: 350, proteinG: 14,
+        proteinType: "Veg", diets: ["Halal", "Non-Pork", "Vegan", "Vegetarian", "Kosher", "Gluten-Free", "Dairy-Free"],
+        appliances: ["No-Cook"],
+        tags: ["Quick", "Vegan", "Lunch Box"],
+        ingredients: [
+          { name: "White Chana (Chickpeas)", qty: 120, unit: "g", category: "Dry Rashan & Daalein" },
+          { name: "Olive Oil", qty: 1, unit: "tbsp", category: "Sauces & Global Pantry" },
+          { name: "Lemon", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Tamatar (Tomato)", qty: 1, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Cucumber (Kheera)", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Pyaaz (Onion)", qty: 0.25, unit: "pc", category: "Sabzi & Fruit" }
+        ],
+        steps: [
+          "Toss boiled chickpeas with diced tomato, kheera, and onion.",
+          "Dress with olive oil, lemon juice, salt, black pepper, and zeera."
+        ]
+      },
+      {
+        id: "kr_beef_bowl", name: "Korean Beef Rice Bowl", cuisine: "Korean", emoji: "🌶️",
+        gradient: "linear-gradient(135deg, #BE123C 0%, #F43F5E 100%)",
+        prepMins: 25, costPerServing: 350, calories: 520, proteinG: 37,
+        proteinType: "Beef", diets: ["Halal", "Non-Pork", "Kosher", "Dairy-Free"],
+        appliances: ["Stovetop", "Wok / Karahi"],
+        tags: ["High-Protein", "Batch Prep", "Spicy"],
+        ingredients: [
+          { name: "Beef Qeema", qty: 150, unit: "g", category: "Chicken / Gosht / Seafood" },
+          { name: "Basmati Rice", qty: 80, unit: "g", category: "Dry Rashan & Daalein" },
+          { name: "Eggs", qty: 1, unit: "pc", category: "Dairy & Bakery" },
+          { name: "Soy Sauce", qty: 1.5, unit: "tbsp", category: "Sauces & Global Pantry" },
+          { name: "Sesame Oil", qty: 1, unit: "tsp", category: "Sauces & Global Pantry" },
+          { name: "Chilli Oil / Gochujang", qty: 1, unit: "tsp", category: "Sauces & Global Pantry" },
+          { name: "Honey / Brown Sugar", qty: 1, unit: "tsp", category: "Sauces & Global Pantry" },
+          { name: "Capsicum & Carrot", qty: 70, unit: "g", category: "Sabzi & Fruit" }
+        ],
+        steps: [
+          "Brown beef qeema with garlic-ginger, soy sauce, honey, and chilli oil/gochujang.",
+          "Sauté carrots and capsicum lightly with sesame oil.",
+          "Pack over rice and top with a fried egg."
+        ]
+      },
+      {
+        id: "kr_spicy_noodles", name: "Korean Chilli Garlic Noodles", cuisine: "Korean", emoji: "🔥",
+        gradient: "linear-gradient(135deg, #9F1239 0%, #E11D48 100%)",
+        prepMins: 15, costPerServing: 190, calories: 460, proteinG: 19,
+        proteinType: "Eggs", diets: ["Halal", "Non-Pork", "Vegetarian", "Kosher", "Dairy-Free"],
+        appliances: ["Stovetop"],
+        tags: ["Quick", "Spicy", "Budget"],
+        ingredients: [
+          { name: "Noodles (Egg / Ramen)", qty: 90, unit: "g", category: "Dry Rashan & Daalein" },
+          { name: "Eggs", qty: 1, unit: "pc", category: "Dairy & Bakery" },
+          { name: "Soy Sauce", qty: 1.5, unit: "tbsp", category: "Sauces & Global Pantry" },
+          { name: "Sesame Oil", qty: 1, unit: "tsp", category: "Sauces & Global Pantry" },
+          { name: "Chilli Oil / Gochujang", qty: 1.5, unit: "tsp", category: "Sauces & Global Pantry" },
+          { name: "Vinegar / Rice Vinegar", qty: 1, unit: "tsp", category: "Sauces & Global Pantry" }
+        ],
+        steps: [
+          "Boil noodles and save 2 tbsp cooking water.",
+          "Whisk soy sauce, chilli oil/gochujang, sesame oil, and vinegar; toss noodles in and top with egg."
+        ]
+      },
+      {
+        id: "ar_shakshuka", name: "Spiced Arabic Shakshuka", cuisine: "Arabic", emoji: "🍅",
+        gradient: "linear-gradient(135deg, #C2410C 0%, #FB923C 100%)",
+        prepMins: 20, costPerServing: 180, calories: 340, proteinG: 20,
+        proteinType: "Eggs", diets: ["Halal", "Non-Pork", "Vegetarian", "Kosher", "Low-Carb", "Gluten-Free", "Dairy-Free"],
+        appliances: ["Stovetop", "Oven"],
+        tags: ["Quick", "One-Pot", "Nashta"],
+        ingredients: [
+          { name: "Eggs", qty: 3, unit: "pc", category: "Dairy & Bakery" },
+          { name: "Tamatar (Tomato)", qty: 2, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Canned Tomatoes / Paste", qty: 50, unit: "g", category: "Sauces & Global Pantry" },
+          { name: "Capsicum & Carrot", qty: 60, unit: "g", category: "Sabzi & Fruit" },
+          { name: "Pyaaz (Onion)", qty: 0.5, unit: "pc", category: "Sabzi & Fruit" },
+          { name: "Olive Oil", qty: 1, unit: "tbsp", category: "Sauces & Global Pantry" },
+          { name: "Basic Masalay (Haldi, Mirch, Zeera)", qty: 0.5, unit: "tbsp", category: "Masalay & Oils" }
+        ],
+        steps: [
+          "Cook onion and capsicum in olive oil until soft.",
+          "Simmer tomatoes, paste, and spices 8 minutes.",
+          "Crack eggs into wells, cover, and cook 5 minutes until set."
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "kya_pakau_v1";
+
+    const DEFAULT_STATE = {
+      onboarded: false,
+      wizardStep: 1, // 1..7 -> 8 is Main App Recommendations
+      name: "",
+      diets: ["Halal", "Non-Pork"],
+      appliances: ["Stovetop", "Air Fryer", "Wok / Karahi"],
+      pantry: ["Pyaaz (Onion)", "Tamatar (Tomato)", "Lehsan-Adrak Paste", "Cooking Oil", "Basic Masalay (Haldi, Mirch, Zeera)"],
+      budget: 8000,
+      servings: 2,
+      proteins: ["Chicken", "Beef", "Seafood", "Veg", "Eggs"],
+      selectedDays: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      favorites: [],
+      disliked: [],
+      cuisineFilter: "All",
+      onlyFavs: false,
+      activeTab: "recs",
+      plan: {},
+      checkedGrocery: {},
+      customItems: [],
+      customRecipes: [],
+      itemPrices: {}
+    };
+
+    let state = loadState();
+    let wakeLock = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_STATE };
+        return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      } catch (e) {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function formatPKR(n) {
+      return "PKR " + Math.round(n).toLocaleString("en-PK");
+    }
+
+    function formatQty(val, unit) {
+      const r = Math.round(val * 10) / 10;
+      return `${Number.isInteger(r) ? r : r.toFixed(1)} ${unit}`;
+    }
+
+    function getAllRecipes() {
+      return [...RECIPES, ...(state.customRecipes || [])];
+    }
+
+    function getRecipeById(id) {
+      return getAllRecipes().find(r => r.id === id) || null;
+    }
+
+    function pantryMatchPct(r) {
+      if (!r.ingredients.length) return 0;
+      const have = r.ingredients.filter(ing => state.pantry.includes(ing.name)).length;
+      return Math.round((have / r.ingredients.length) * 100);
+    }
+
+    // --- Recommendation & Favorite-Similarity Algorithm ---
+    function scoreRecipe(r) {
+      let score = 50;
+      const reasons = [];
+
+      // Hard-ish diet compatibility
+      if (state.diets.length > 0) {
+        const unmet = state.diets.filter(d => !r.diets.includes(d));
+        if (unmet.length > 0) score -= 45 * unmet.length;
+        else score += 12;
+      }
+
+      // Protein choice match
+      if (state.proteins.length > 0) {
+        if (state.proteins.includes(r.proteinType)) score += 18;
+        else score -= 35;
+      }
+
+      // Appliance match
+      if (state.appliances.length > 0) {
+        const appMatch = r.appliances.some(a => state.appliances.includes(a));
+        if (appMatch) score += 12;
+        else score -= 18;
+      }
+
+      // Pantry match boost
+      const pm = pantryMatchPct(r);
+      score += Math.round(pm * 0.25);
+      if (pm >= 50) reasons.push(`${pm}% in kitchen`);
+
+      // Budget friendliness boost
+      const dayCount = Math.max(1, state.selectedDays.length);
+      const maxPerSrv = state.budget / (dayCount * state.servings);
+      if (r.costPerServing <= maxPerSrv) {
+        score += 10;
+      } else {
+        score -= 10;
+      }
+
+      // Favorite / Liked similarity algorithm
+      const favRecipes = state.favorites.map(getRecipeById).filter(Boolean);
+      if (favRecipes.length > 0) {
+        const favCuisines = favRecipes.map(f => f.cuisine);
+        const favProteins = favRecipes.map(f => f.proteinType);
+        const favTags = favRecipes.flatMap(f => f.tags || []);
+        let algoBoost = 0;
+        if (favCuisines.includes(r.cuisine)) algoBoost += 14;
+        if (favProteins.includes(r.proteinType)) algoBoost += 8;
+        const sharedTag = (r.tags || []).some(t => favTags.includes(t));
+        if (sharedTag) algoBoost += 6;
+        if (algoBoost > 0 && !state.favorites.includes(r.id)) {
+          score += algoBoost;
+          reasons.push("Because you liked similar");
+        }
+      }
+
+      return { score: Math.max(5, Math.min(99, score)), reasons };
+    }
+
+    function getRecommendedRecipes(includeRemoved = false) {
+      let pool = getAllRecipes();
+      if (!includeRemoved) {
+        pool = pool.filter(r => !state.disliked.includes(r.id));
+      }
+      if (state.cuisineFilter !== "All") {
+        pool = pool.filter(r => r.cuisine === state.cuisineFilter);
+      }
+      if (state.onlyFavs) {
+        pool = pool.filter(r => state.favorites.includes(r.id));
+      }
+      return pool
+        .map(r => ({ recipe: r, ...scoreRecipe(r) }))
+        .sort((a, b) => b.score - a.score);
+    }
+
+    // --- WIZARD (PAGES 1–7) ---
+    function openWizard(step = 1) {
+      state.wizardStep = step;
+      document.getElementById("mainShell").classList.remove("active");
+      document.getElementById("wizardScreen").classList.add("active");
+      renderWizard();
+    }
+
+    function finishWizard() {
+      state.onboarded = true;
+      document.getElementById("wizardScreen").classList.remove("active");
+      document.getElementById("mainShell").classList.add("active");
+      autoPopulatePlan(false);
+      saveState();
+      switchTab("recs");
+    }
+
+    function renderWizard() {
+      const step = state.wizardStep;
+      document.getElementById("wizardProgress").style.width = `${Math.round((step / 7) * 100)}%`;
+      document.getElementById("wizardBackBtn").style.visibility = step === 1 ? "hidden" : "visible";
+      document.getElementById("wizardNextBtn").textContent = step === 7 ? "See My Recipes →" : "Next →";
+
+      const body = document.getElementById("wizardBody");
+
+      if (step === 1) {
+        body.innerHTML = `
+          <div class="step-badge">Page 1 of 7</div>
+          <h2 class="wizard-title">Welcome to Kya Pakau? What's your name?</h2>
+          <p class="wizard-desc">We'll personalize your daily meal prep, recipes, and grocery budget.</p>
+          <input type="text" id="wizNameInput" class="name-input" placeholder="Enter your name" value="${state.name}" />
+        `;
+        body.querySelector("#wizNameInput").addEventListener("input", (e) => {
+          state.name = e.target.value;
+          saveState();
+        });
+      } else if (step === 2) {
+        body.innerHTML = `
+          <div class="step-badge">Page 2 of 7</div>
+          <h2 class="wizard-title">Any diet preferences?</h2>
+          <p class="wizard-desc">Select all that apply so Kya Pakau? filters recipes safely.</p>
+          <div class="choice-grid">
+            ${DIET_OPTIONS.map(d => `
+              <button type="button" class="choice-card ${state.diets.includes(d.id) ? "selected" : ""}" data-wiz-diet="${d.id}">
+                <span class="c-emoji">${d.emoji}</span>
+                <span class="c-title">${d.title}</span>
+                <span class="c-sub">${d.sub}</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+        body.querySelectorAll("[data-wiz-diet]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.wizDiet;
+            state.diets = state.diets.includes(id) ? state.diets.filter(x => x !== id) : [...state.diets, id];
+            saveState();
+            renderWizard();
+          });
+        });
+      } else if (step === 3) {
+        body.innerHTML = `
+          <div class="step-badge">Page 3 of 7</div>
+          <h2 class="wizard-title">What appliances & cooking methods do you have?</h2>
+          <p class="wizard-desc">We'll only prioritize meals you can actually cook in your kitchen.</p>
+          <div class="choice-grid">
+            ${APPLIANCE_OPTIONS.map(a => `
+              <button type="button" class="choice-card ${state.appliances.includes(a.id) ? "selected" : ""}" data-wiz-app="${a.id}">
+                <span class="c-emoji">${a.emoji}</span>
+                <span class="c-title">${a.title}</span>
+                <span class="c-sub">${a.sub}</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+        body.querySelectorAll("[data-wiz-app]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.wizApp;
+            state.appliances = state.appliances.includes(id) ? state.appliances.filter(x => x !== id) : [...state.appliances, id];
+            saveState();
+            renderWizard();
+          });
+        });
+      } else if (step === 4) {
+        body.innerHTML = `
+          <div class="step-badge">Page 4 of 7</div>
+          <h2 class="wizard-title">What ingredients do you already have?</h2>
+          <p class="wizard-desc">Tap what's in your fridge or pantry so we suggest recipes around them and skip them on your grocery list.</p>
+          ${CATEGORY_ORDER.map(cat => {
+            const items = PANTRY_ITEMS.filter(p => p.category === cat);
+            return `
+              <div class="grocery-group-title"><span>${cat}</span></div>
+              <div class="chips-wrap" style="margin-bottom:8px;">
+                ${items.map(p => `
+                  <button type="button" class="chip ${state.pantry.includes(p.name) ? "active" : ""}" data-wiz-pantry="${p.name}">
+                    ${state.pantry.includes(p.name) ? "✓ " : ""}${p.name}
+                  </button>
+                `).join("")}
+              </div>
+            `;
+          }).join("")}
+        `;
+        body.querySelectorAll("[data-wiz-pantry]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const name = btn.dataset.wizPantry;
+            state.pantry = state.pantry.includes(name) ? state.pantry.filter(x => x !== name) : [...state.pantry, name];
+            saveState();
+            renderWizard();
+          });
+        });
+      } else if (step === 5) {
+        body.innerHTML = `
+          <div class="step-badge">Page 5 of 7</div>
+          <h2 class="wizard-title">What's your weekly budget?</h2>
+          <p class="wizard-desc">Estimated in PKR for items you'll buy from local markets.</p>
+          <div class="card" style="padding:18px 16px;">
+            <div style="text-align:center; margin-bottom:14px;">
+              <div style="font-size:32px; font-weight:800; color:var(--primary);" id="wizBudgetVal">${formatPKR(state.budget)}</div>
+              <div style="font-size:12px; color:var(--muted);">per week (rough planning target)</div>
+            </div>
+            <input type="range" id="wizBudgetRange" min="2500" max="25000" step="500" value="${state.budget}" />
+            <div class="preset-row">
+              ${[4000, 6000, 8000, 12000, 16000].map(amt => `
+                <button type="button" class="chip ${state.budget === amt ? "active" : ""}" data-wiz-preset="${amt}">Rs ${(amt/1000)}k</button>
+              `).join("")}
+            </div>
+          </div>
+          <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:14px; font-weight:700;">Servings per meal</div>
+              <div style="font-size:12px; color:var(--muted);">How many people eating?</div>
+            </div>
+            <div class="seg" id="wizSrvSeg">
+              ${[1,2,4,6].map(n => `<button type="button" class="${state.servings === n ? "active" : ""}" data-wiz-srv="${n}">${n}</button>`).join("")}
+            </div>
+          </div>
+        `;
+        body.querySelector("#wizBudgetRange").addEventListener("input", (e) => {
+          state.budget = Number(e.target.value);
+          body.querySelector("#wizBudgetVal").textContent = formatPKR(state.budget);
+          saveState();
+        });
+        body.querySelectorAll("[data-wiz-preset]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.budget = Number(btn.dataset.wizPreset);
+            saveState();
+            renderWizard();
+          });
+        });
+        body.querySelectorAll("[data-wiz-srv]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.servings = Number(btn.dataset.wizSrv);
+            saveState();
+            renderWizard();
+          });
+        });
+      } else if (step === 6) {
+        body.innerHTML = `
+          <div class="step-badge">Page 6 of 7</div>
+          <h2 class="wizard-title">Pick your proteins</h2>
+          <p class="wizard-desc">Choose any mix of chicken, beef, seafood, vegetarian/daal, or eggs.</p>
+          <div class="choice-grid">
+            ${PROTEIN_OPTIONS.map(p => `
+              <button type="button" class="choice-card ${state.proteins.includes(p.id) ? "selected" : ""}" data-wiz-prot="${p.id}">
+                <span class="c-emoji">${p.emoji}</span>
+                <span class="c-title">${p.title}</span>
+                <span class="c-sub">${p.sub}</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+        body.querySelectorAll("[data-wiz-prot]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.wizProt;
+            state.proteins = state.proteins.includes(id) ? state.proteins.filter(x => x !== id) : [...state.proteins, id];
+            saveState();
+            renderWizard();
+          });
+        });
+      } else if (step === 7) {
+        body.innerHTML = `
+          <div class="step-badge">Page 7 of 7</div>
+          <h2 class="wizard-title">Which days should we plan?</h2>
+          <p class="wizard-desc">Select the days you want meal prep recommendations and groceries for.</p>
+          <div class="day-pill-grid">
+            ${DAYS.map(d => `
+              <button type="button" class="day-pill ${state.selectedDays.includes(d) ? "selected" : ""}" data-wiz-day="${d}">${d}</button>
+            `).join("")}
+          </div>
+          <div class="preset-row" style="margin-top:16px;">
+            <button type="button" class="chip" id="wizWeekdaysBtn">Weekdays (Mon–Fri)</button>
+            <button type="button" class="chip" id="wizAllDaysBtn">Full Week (7 Days)</button>
+          </div>
+        `;
+        body.querySelectorAll("[data-wiz-day]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const d = btn.dataset.wizDay;
+            state.selectedDays = state.selectedDays.includes(d)
+              ? state.selectedDays.filter(x => x !== d)
+              : DAYS.filter(x => x === d || state.selectedDays.includes(x));
+            saveState();
+            renderWizard();
+          });
+        });
+        body.querySelector("#wizWeekdaysBtn").addEventListener("click", () => {
+          state.selectedDays = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+          saveState(); renderWizard();
+        });
+        body.querySelector("#wizAllDaysBtn").addEventListener("click", () => {
+          state.selectedDays = [...DAYS];
+          saveState(); renderWizard();
+        });
+      }
+    }
+
+    // --- AUTO-PLAN & REPLACE LOGIC ---
+    function autoPopulatePlan(forceOverwrite = true) {
+      const days = state.selectedDays.length ? state.selectedDays : DAYS;
+      const ranked = getRecommendedRecipes(false);
+      if (!ranked.length) return;
+      const next = forceOverwrite ? {} : { ...state.plan };
+      days.forEach((day, idx) => {
+        if (!forceOverwrite && next[day] && !state.disliked.includes(next[day])) return;
+        next[day] = ranked[idx % ranked.length].recipe.id;
+      });
+      state.plan = next;
+      saveState();
+    }
+
+    function removeAndReplaceRecipe(recipeId) {
+      if (!state.disliked.includes(recipeId)) state.disliked.push(recipeId);
+      const r = getRecipeById(recipeId);
+
+      // Find best replacement NOT already in plan & NOT disliked
+      const usedIds = Object.values(state.plan);
+      const candidates = getRecommendedRecipes(false).filter(x => x.recipe.id !== recipeId);
+      const bestFresh = candidates.find(x => !usedIds.includes(x.recipe.id)) || candidates[0];
+
+      // Replace wherever it sits in the weekly plan
+      let replacedInPlan = false;
+      Object.keys(state.plan).forEach(day => {
+        if (state.plan[day] === recipeId) {
+          if (bestFresh) state.plan[day] = bestFresh.recipe.id;
+          else delete state.plan[day];
+          replacedInPlan = true;
+        }
+      });
+
+      saveState();
+      if (bestFresh && replacedInPlan) {
+        showToast(`Replaced with ${bestFresh.recipe.name}`);
+      } else if (bestFresh) {
+        showToast(`Removed ${r ? r.name : "recipe"} — new pick ready`);
+      } else {
+        showToast("Removed! Tap Restore to bring recipes back.");
+      }
+      renderAll();
+    }
+
+    function toggleFavorite(recipeId) {
+      if (state.favorites.includes(recipeId)) {
+        state.favorites = state.favorites.filter(x => x !== recipeId);
+        showToast("Removed from favorites");
+      } else {
+        state.favorites.push(recipeId);
+        showToast("Liked! Boosting similar recipes");
+      }
+      saveState();
+      renderAll();
+    }
+
+    function addToNextSlot(recipeId) {
+      const days = state.selectedDays.length ? state.selectedDays : DAYS;
+      const empty = days.find(d => !state.plan[d]);
+      const target = empty || days[0];
+      state.plan[target] = recipeId;
+      saveState();
+      const r = getRecipeById(recipeId);
+      showToast(`Added ${r ? r.name : "meal"} to ${target}`);
+      renderAll();
+    }
+
+    // --- RENDER MAIN APP ---
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      saveState();
+      renderAll();
+    }
+
+    function renderRecs() {
+      const greet = state.name.trim() ? `Salaam, ${state.name.trim()}!` : "For You";
+      document.getElementById("recsHeading").textContent = greet;
+      document.getElementById("greetingSub").textContent = state.name.trim()
+        ? `${state.selectedDays.length || 7} days · ${formatPKR(state.budget)}/wk`
+        : "Your personalized meal prep";
+
+      const cuisines = ["All", "Pakistani", "Chinese", "Italian", "Japanese", "Arabic", "Korean"];
+      const cBar = document.getElementById("cuisineChips");
+      cBar.innerHTML = cuisines.map(c => `
+        <button class="chip ${state.cuisineFilter === c ? "active" : ""}" data-cuisine="${c}">${c}</button>
+      `).join("");
+      cBar.querySelectorAll("[data-cuisine]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.cuisineFilter = btn.dataset.cuisine;
+          saveState();
+          renderRecs();
+        });
+      });
+
+      const favChip = document.getElementById("onlyFavsChip");
+      favChip.textContent = `❤️ Favorites (${state.favorites.length})`;
+      favChip.classList.toggle("active", state.onlyFavs);
+
+      const list = getRecommendedRecipes(false);
+      const container = document.getElementById("recsContainer");
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:34px; margin-bottom:6px;">🍽️</div>
+            <h3>No recipes match right now</h3>
+            <p style="font-size:13px; margin:6px 0 12px;">Switch cuisine filter or restore removed recipes.</p>
+            <button class="btn btn-primary btn-sm" id="restoreInEmptyBtn">↺ Restore All</button>
+          </div>
+        `;
+        container.querySelector("#restoreInEmptyBtn").addEventListener("click", () => {
+          state.disliked = [];
+          state.cuisineFilter = "All";
+          state.onlyFavs = false;
+          saveState();
+          renderAll();
+        });
+        return;
+      }
+
+      container.innerHTML = list.map(({ recipe: r, score, reasons }) => {
+        const isFav = state.favorites.includes(r.id);
+        return `
+          <div class="rec-card">
+            <div class="rec-banner" style="background:${r.gradient};">
+              <div style="display:flex; gap:10px; align-items:center;">
+                <span class="rec-emoji">${r.emoji}</span>
+                <div>
+                  <h3>${r.name}</h3>
+                  <div class="sub">${r.cuisine} · ${r.proteinType} · ${r.prepMins} min</div>
+                </div>
+              </div>
+              <span class="score-pill">${score}% match</span>
+            </div>
+            <div class="rec-body">
+              <div class="rec-stats">
+                <div class="stat-mini"><strong>${r.proteinG}g</strong><span>Protein</span></div>
+                <div class="stat-mini"><strong>${r.calories}</strong><span>kcal</span></div>
+                <div class="stat-mini"><strong>Rs ${r.costPerServing}</strong><span>per srv</span></div>
+                <div class="stat-mini"><strong>${pantryMatchPct(r)}%</strong><span>in pantry</span></div>
+              </div>
+              <div class="tag-row">
+                ${(reasons || []).map(x => `<span class="mini-tag algo">✨ ${x}</span>`).join("")}
+                ${(r.tags || []).map(t => `<span class="mini-tag">${t}</span>`).join("")}
+              </div>
+              <div class="rec-actions">
+                <button class="btn ${isFav ? "btn-heart" : "btn-heart-soft"} btn-sm" data-fav-id="${r.id}">${isFav ? "♥ Liked" : "♡ Like"}</button>
+                <button class="btn btn-danger-soft btn-sm" data-remove-id="${r.id}">✕ Replace</button>
+                <button class="btn btn-primary btn-sm" data-add-id="${r.id}">+ Add / Cook</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-fav-id]").forEach(b => b.addEventListener("click", () => toggleFavorite(b.dataset.favId)));
+      container.querySelectorAll("[data-remove-id]").forEach(b => b.addEventListener("click", () => removeAndReplaceRecipe(b.dataset.removeId)));
+      container.querySelectorAll("[data-add-id]").forEach(b => b.addEventListener("click", () => openCookModal(b.dataset.addId)));
+    }
+
+    function renderPlan() {
+      document.querySelectorAll("#planServingsSeg button").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.srv) === state.servings);
+      });
+      const days = state.selectedDays.length ? state.selectedDays : DAYS;
+      const planned = days.map(d => getRecipeById(state.plan[d])).filter(Boolean);
+      const totalCost = planned.reduce((a, r) => a + r.costPerServing * state.servings, 0);
+      const avgProt = planned.length ? Math.round(planned.reduce((a, r) => a + r.proteinG, 0) / planned.length) : 0;
+
+      document.getElementById("planSummary").innerHTML = `
+        <div class="stat-tile"><div class="num">${planned.length}/${days.length}</div><div class="lbl">Days Planned</div></div>
+        <div class="stat-tile"><div class="num" style="color:${totalCost > state.budget ? "var(--danger)" : "var(--primary)"};">Rs ${Math.round(totalCost).toLocaleString("en-PK")}</div><div class="lbl">Est. Total</div></div>
+        <div class="stat-tile"><div class="num">${avgProt}g</div><div class="lbl">Avg Protein</div></div>
+      `;
+
+      const container = document.getElementById("planDaysContainer");
+      container.innerHTML = days.map(day => {
+        const r = getRecipeById(state.plan[day]);
+        if (!r) {
+          return `
+            <div class="day-card">
+              <div class="day-header">
+                <span class="day-name">${day}</span>
+                <button class="btn btn-soft btn-sm" data-fill-day="${day}">+ Pick Best Match</button>
+              </div>
+              <div style="font-size:12.5px; color:var(--muted);">No meal assigned yet.</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="day-card">
+            <div class="day-header">
+              <span class="day-name">${day}</span>
+              <span style="font-size:12px; font-weight:700; color:var(--primary-dark);">~Rs ${r.costPerServing * state.servings}</span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; margin-bottom:9px;">
+              <div class="meal-row-icon" style="background:${r.gradient};">${r.emoji}</div>
+              <div style="min-width:0; flex:1;">
+                <h4 style="font-size:14.5px; font-weight:700;">${r.name}</h4>
+                <p style="font-size:12px; color:var(--muted);">${r.cuisine} · ${r.prepMins}m · ${r.proteinG}g protein</p>
+              </div>
+            </div>
+            <div style="display:flex; gap:7px;">
+              <button class="btn btn-primary btn-sm" style="flex:1;" data-cook-id="${r.id}">Cook</button>
+              <button class="btn btn-outline btn-sm" style="flex:1;" data-swap-day="${day}">↻ Swap</button>
+              <button class="btn btn-danger-soft btn-sm" data-ban-id="${r.id}" title="Remove & replace">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-fill-day]").forEach(b => b.addEventListener("click", () => {
+        const best = getRecommendedRecipes(false)[0];
+        if (best) { state.plan[b.dataset.fillDay] = best.recipe.id; saveState(); renderAll(); }
+      }));
+      container.querySelectorAll("[data-cook-id]").forEach(b => b.addEventListener("click", () => openCookModal(b.dataset.cookId)));
+      container.querySelectorAll("[data-swap-day]").forEach(b => b.addEventListener("click", () => {
+        const d = b.dataset.swapDay;
+        const pool = getRecommendedRecipes(false).filter(x => x.recipe.id !== state.plan[d]);
+        if (pool.length) {
+          const pick = pool[Math.floor(Math.random() * Math.min(pool.length, 5))];
+          state.plan[d] = pick.recipe.id;
+          saveState();
+          showToast(`${d} → ${pick.recipe.name}`);
+          renderAll();
+        }
+      }));
+      container.querySelectorAll("[data-ban-id]").forEach(b => b.addEventListener("click", () => removeAndReplaceRecipe(b.dataset.banId)));
+    }
+
+    function computeGroceryItems() {
+      const days = state.selectedDays.length ? state.selectedDays : DAYS;
+      const map = new Map();
+      days.forEach(day => {
+        const r = getRecipeById(state.plan[day]);
+        if (!r) return;
+        r.ingredients.forEach(ing => {
+          const key = `${ing.name}__${ing.unit}`;
+          if (!map.has(key)) {
+            map.set(key, {
+              id: key, name: ing.name, qty: 0, unit: ing.unit,
+              category: ing.category, inPantry: state.pantry.includes(ing.name), custom: false
+            });
+          }
+          map.get(key).qty += ing.qty * state.servings;
+        });
+      });
+      const list = Array.from(map.values());
+      state.customItems.forEach(c => list.push({ id: c.id, name: c.name, qty: null, unit: "", category: c.category, inPantry: false, custom: true }));
+      return list;
+    }
+
+    function getItemEstCost(item) {
+      if (state.itemPrices[item.id] !== undefined) return Number(state.itemPrices[item.id]) || 0;
+      if (item.qty === null) return 0;
+      const rate = DEFAULT_UNIT_PRICES[item.id];
+      return rate !== undefined ? Math.round(rate * item.qty) : 0;
+    }
+
+    function renderGroceryBudget(items) {
+      const box = document.getElementById("groceryBudgetCard");
+      if (!items.length) { box.innerHTML = ""; return; }
+      const toBuy = items.filter(i => !i.inPantry && !state.checkedGrocery[i.id]);
+      const inPantryCount = items.filter(i => i.inPantry).length;
+      const totalToBuy = toBuy.reduce((a, i) => a + getItemEstCost(i), 0);
+      const pct = Math.min(100, Math.round((totalToBuy / Math.max(1, state.budget)) * 100));
+      const diff = state.budget - totalToBuy;
+      const over = diff < 0;
+      const catTotals = CATEGORY_ORDER.map(cat => ({
+        cat, sum: toBuy.filter(i => i.category === cat).reduce((a, b) => a + getItemEstCost(b), 0)
+      })).filter(x => x.sum > 0);
+
+      box.innerHTML = `
+        <div class="card" style="padding:13px;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <div>
+              <div style="font-size:11px; color:var(--muted); font-weight:800; text-transform:uppercase;">To Buy From Local Markets</div>
+              <div style="font-size:21px; font-weight:800; color:${over ? "var(--danger)" : "var(--primary)"};">${formatPKR(totalToBuy)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:12px; font-weight:700; color:${over ? "var(--danger)" : "var(--primary-dark)"};">${over ? formatPKR(Math.abs(diff)) + " over" : formatPKR(diff) + " left"}</div>
+              <div style="font-size:11px; color:var(--muted);">of ${formatPKR(state.budget)}</div>
+            </div>
+          </div>
+          <div class="budget-bar-track"><div class="budget-bar-fill ${over ? "over" : ""}" style="width:${pct}%;"></div></div>
+          <div style="font-size:11.5px; color:var(--muted); margin-bottom:${catTotals.length ? "7px" : "0"};">
+            ${inPantryCount} item${inPantryCount === 1 ? "" : "s"} already in your kitchen. Tap any Rs box to adjust prices.
+          </div>
+          ${catTotals.map(c => `<div class="market-breakdown-row"><span>${c.cat}</span><strong>${formatPKR(c.sum)}</strong></div>`).join("")}
+        </div>
+      `;
+    }
+
+    function renderGrocery() {
+      const items = computeGroceryItems();
+      renderGroceryBudget(items);
+      const container = document.getElementById("groceryContainer");
+      if (!items.length) {
+        container.innerHTML = `<div class="empty-state"><div style="font-size:32px;">🛒</div><h3 style="margin:6px 0;">Empty list</h3><p style="font-size:13px;">Add recipes to your plan days to build your shopping list.</p></div>`;
+        return;
+      }
+      container.innerHTML = CATEGORY_ORDER.map(cat => {
+        const group = items.filter(i => i.category === cat);
+        if (!group.length) return "";
+        return `
+          <div class="grocery-group-title"><span>${cat}</span><span>${group.length}</span></div>
+          ${group.map(item => `
+            <div class="check-item ${state.checkedGrocery[item.id] ? "checked" : ""}" data-gid="${item.id}">
+              <div class="checkbox">✓</div>
+              <div class="item-name">${item.name} ${item.inPantry ? '<span class="pantry-badge">Have</span>' : ""}</div>
+              ${item.qty !== null ? `<span class="item-qty">${formatQty(item.qty, item.unit)}</span>` : ""}
+              ${!item.inPantry ? `<input type="number" min="0" step="10" class="price-pill" data-price-id="${item.id}" value="${getItemEstCost(item)}" aria-label="PKR price" />` : ""}
+              ${item.custom ? `<button class="btn btn-danger-soft btn-sm" style="padding:3px 7px;" data-del-custom="${item.id}">✕</button>` : ""}
+            </div>
+          `).join("")}
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-gid]").forEach(row => {
+        row.addEventListener("click", (e) => {
+          if (e.target.closest("[data-price-id]") || e.target.closest("[data-del-custom]")) return;
+          const id = row.dataset.gid;
+          state.checkedGrocery[id] = !state.checkedGrocery[id];
+          saveState(); renderGrocery(); updateBadges();
+        });
+      });
+      container.querySelectorAll("[data-price-id]").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          state.itemPrices[e.target.dataset.priceId] = Math.max(0, Number(e.target.value) || 0);
+          saveState(); renderGroceryBudget(items);
+        });
+      });
+      container.querySelectorAll("[data-del-custom]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.delCustom;
+          state.customItems = state.customItems.filter(c => c.id !== id);
+          delete state.checkedGrocery[id];
+          saveState(); renderGrocery(); updateBadges();
+        });
+      });
+    }
+
+    function renderProfile() {
+      const steps = [
+        { num: 1, title: "Name", val: state.name || "Not set" },
+        { num: 2, title: "Diet Preferences", val: state.diets.length ? state.diets.join(", ") : "None" },
+        { num: 3, title: "Appliances & Methods", val: state.appliances.length ? state.appliances.join(", ") : "Any" },
+        { num: 4, title: "Ingredients I Have", val: `${state.pantry.length} items checked` },
+        { num: 5, title: "Weekly Budget", val: `${formatPKR(state.budget)} · ${state.servings} servings/meal` },
+        { num: 6, title: "Protein Choices", val: state.proteins.length ? state.proteins.join(", ") : "All" },
+        { num: 7, title: "Selected Days", val: state.selectedDays.length ? state.selectedDays.join(", ") : "None" }
+      ];
+      const box = document.getElementById("profileStepsList");
+      box.innerHTML = steps.map(st => `
+        <div class="pref-row" data-edit-step="${st.num}">
+          <div>
+            <strong>${st.num}. ${st.title}</strong>
+            <span>${st.val}</span>
+          </div>
+          <span style="font-size:12.5px; font-weight:700; color:var(--primary);">Edit →</span>
+        </div>
+      `).join("");
+      box.querySelectorAll("[data-edit-step]").forEach(el => {
+        el.addEventListener("click", () => openWizard(Number(el.dataset.editStep)));
+      });
+    }
+
+    function updateBadges() {
+      const days = state.selectedDays.length ? state.selectedDays : DAYS;
+      const planCount = days.filter(d => getRecipeById(state.plan[d])).length;
+      const pb = document.getElementById("planCountBadge");
+      pb.style.display = planCount > 0 ? "inline-flex" : "none";
+      pb.textContent = planCount;
+
+      const rem = computeGroceryItems().filter(i => !state.checkedGrocery[i.id] && !i.inPantry).length;
+      const gb = document.getElementById("groceryCountBadge");
+      gb.style.display = rem > 0 ? "inline-flex" : "none";
+      gb.textContent = rem;
+    }
+
+    function renderAll() {
+      renderRecs();
+      renderPlan();
+      renderGrocery();
+      renderProfile();
+      updateBadges();
+    }
+
+    // --- COOK MODAL ---
+    function openCookModal(recipeId) {
+      const r = getRecipeById(recipeId);
+      if (!r) return;
+      const isFav = state.favorites.includes(r.id);
+      const modal = document.getElementById("cookModal");
+      const content = document.getElementById("cookModalContent");
+      content.innerHTML = `
+        <div class="modal-handle"></div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px;">
+          <div>
+            <div style="font-size:28px;">${r.emoji}</div>
+            <h2 style="font-size:20px; font-weight:800;">${r.name}</h2>
+            <p style="font-size:12px; color:var(--muted);">${r.cuisine} · ${r.prepMins}m · ${r.calories} kcal · ${r.proteinG}g protein</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="closeCookBtn">Close</button>
+        </div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:12px;">
+          <button class="btn btn-primary btn-sm" id="modalAddPlanBtn">+ Add to Plan</button>
+          <button class="btn ${isFav ? "btn-heart" : "btn-heart-soft"} btn-sm" id="modalFavBtn">${isFav ? "♥ Liked" : "♡ Like"}</button>
+          <button class="btn btn-soft btn-sm" id="wakeLockBtn">☀️ Screen On</button>
+        </div>
+        <div class="card" style="padding:11px 13px;">
+          <h3 style="font-size:13.5px; font-weight:800; margin-bottom:5px;">Ingredients (${state.servings} servings)</h3>
+          ${r.ingredients.map(i => `
+            <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px;">
+              <span>${i.name} ${state.pantry.includes(i.name) ? '<span class="pantry-badge">Have</span>' : ""}</span>
+              <strong style="color:var(--primary-dark);">${formatQty(i.qty * state.servings, i.unit)}</strong>
+            </div>
+          `).join("")}
+        </div>
+        <h3 style="font-size:13.5px; font-weight:800; margin:12px 2px 7px;">Cook Mode Steps</h3>
+        ${r.steps.map((s, i) => `<div class="step-card" data-s="${i}"><div class="step-num">${i + 1}</div><div class="step-text">${s}</div></div>`).join("")}
+      `;
+      modal.classList.add("open");
+      content.querySelector("#closeCookBtn").addEventListener("click", closeCookModal);
+      content.querySelector("#modalAddPlanBtn").addEventListener("click", () => addToNextSlot(r.id));
+      content.querySelector("#modalFavBtn").addEventListener("click", () => { toggleFavorite(r.id); openCookModal(r.id); });
+      content.querySelectorAll("[data-s]").forEach(c => c.addEventListener("click", () => c.classList.toggle("done")));
+      content.querySelector("#wakeLockBtn").addEventListener("click", async (e) => {
+        if (wakeLock) { try { await wakeLock.release(); } catch (_) {} wakeLock = null; e.currentTarget.textContent = "☀️ Screen On"; return; }
+        if ("wakeLock" in navigator) {
+          try { wakeLock = await navigator.wakeLock.request("screen"); e.currentTarget.textContent = "🟢 Staying On"; }
+          catch (_) { showToast("Wake lock blocked in preview"); }
+        } else { showToast("Available in iOS Safari"); }
+      });
+    }
+
+    async function closeCookModal() {
+      document.getElementById("cookModal").classList.remove("open");
+      if (wakeLock) { try { await wakeLock.release(); } catch (_) {} wakeLock = null; }
+    }
+
+    function buildGroceryShareText() {
+      const items = computeGroceryItems().filter(i => !state.checkedGrocery[i.id] && !i.inPantry);
+      if (!items.length) return "Kya Pakau? Grocery List: Nothing left to buy! ✅";
+      let lines = [`*Kya Pakau? Grocery List (${state.servings} srv/meal)*`];
+      CATEGORY_ORDER.forEach(cat => {
+        const g = items.filter(i => i.category === cat);
+        if (!g.length) return;
+        lines.push(`\n*${cat}*`);
+        g.forEach(i => lines.push(`• ${i.name}${i.qty !== null ? ` — ${formatQty(i.qty, i.unit)}` : ""} (~Rs ${getItemEstCost(i)})`));
+      });
+      return lines.join("\n");
+    }
+
+    // --- LIVE GLOBAL SEARCH (TheMealDB Free API) ---
+    function classifySection(name) {
+      const n = (name || "").toLowerCase();
+      if (/(chicken|beef|mutton|lamb|prawn|shrimp|fish|salmon|tuna|meat)/.test(n)) return "Chicken / Gosht / Seafood";
+      if (/(milk|yogurt|cheese|butter|cream|egg|bread)/.test(n)) return "Dairy & Bakery";
+      if (/(rice|pasta|spaghetti|noodle|flour|lentil|chickpea|bean|oat)/.test(n)) return "Dry Rashan & Daalein";
+      if (/(soy|vinegar|olive oil|sesame|gochujang|paste|honey|sugar|sauce|stock)/.test(n)) return "Sauces & Global Pantry";
+      if (/(onion|tomato|garlic|ginger|potato|carrot|spinach|pepper|lemon|cucumber|pea|mushroom)/.test(n)) return "Sabzi & Fruit";
+      return "Masalay & Oils";
+    }
+
+    async function runGlobalSearch(mode, query) {
+      const box = document.getElementById("globalResultsContainer");
+      const q = (query || "").trim();
+      if (!q) return;
+      box.innerHTML = `<p style="font-size:12px; color:var(--muted); padding:8px 0;">Searching global recipes for "${q}"…</p>`;
+      const url = mode === "ingredient"
+        ? `https://www.themealdb.com/api/json/v1/1/filter.php?i=${encodeURIComponent(q.replace(/\s+/g, "_"))}`
+        : mode === "area"
+          ? `https://www.themealdb.com/api/json/v1/1/filter.php?a=${encodeURIComponent(q)}`
+          : `https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(q)}`;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const meals = (data && data.meals) ? data.meals.slice(0, 8) : [];
+        if (!meals.length) { box.innerHTML = `<p style="font-size:12px; color:var(--muted); padding:8px 0;">No recipes found for "${q}".</p>`; return; }
+        box.innerHTML = `<div class="global-grid">${meals.map(m => `<div class="global-card" data-mid="${m.idMeal}"><img src="${m.strMealThumb}/preview" alt="${m.strMeal}" loading="lazy" /><div class="global-card-body">${m.strMeal}</div></div>`).join("")}</div>`;
+        box.querySelectorAll("[data-mid]").forEach(c => c.addEventListener("click", () => loadGlobalMeal(c.dataset.mid)));
+      } catch (_) {
+        box.innerHTML = `<p style="font-size:12px; color:var(--danger); padding:8px 0;">Live database unavailable right now. Built-in Kya Pakau? recipes work offline above.</p>`;
+      }
+    }
+
+    async function loadGlobalMeal(idMeal) {
+      const modal = document.getElementById("cookModal");
+      const content = document.getElementById("cookModalContent");
+      content.innerHTML = `<div class="modal-handle"></div><p style="text-align:center; padding:24px 0; color:var(--muted);">Loading recipe…</p>`;
+      modal.classList.add("open");
+      try {
+        const res = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${encodeURIComponent(idMeal)}`);
+        const data = await res.json();
+        const m = data && data.meals && data.meals[0];
+        if (!m) throw new Error("Missing");
+        const ings = [];
+        for (let i = 1; i <= 20; i++) {
+          const name = (m[`strIngredient${i}`] || "").trim();
+          if (!name) break;
+          ings.push({ name, qty: 1, unit: (m[`strMeasure${i}`] || "to taste").trim(), category: classifySection(name) });
+        }
+        const steps = (m.strInstructions || "").split(/\r?\n+/).map(t => t.trim()).filter(t => t.length > 6);
+        const cid = `mdb_${m.idMeal}`;
+        content.innerHTML = `
+          <div class="modal-handle"></div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
+            <div>
+              <span class="mini-tag">${m.strArea || "Global"}</span>
+              <h2 style="font-size:18px; font-weight:800; margin-top:4px;">${m.strMeal}</h2>
+            </div>
+            <button class="btn btn-outline btn-sm" id="closeGModal">Close</button>
+          </div>
+          <img src="${m.strMealThumb}" alt="${m.strMeal}" style="width:100%; height:150px; object-fit:cover; border-radius:14px; margin-bottom:10px;" />
+          <button class="btn btn-primary btn-sm btn-block" id="addGPlan" style="margin-bottom:10px;">+ Save to Kya Pakau? Plan</button>
+          <div class="card" style="padding:11px 13px;">
+            <h3 style="font-size:13px; font-weight:800; margin-bottom:5px;">Ingredients</h3>
+            ${ings.map(i => `<div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--border); font-size:12.5px;"><span>${i.name}</span><strong>${i.unit}</strong></div>`).join("")}
+          </div>
+          <h3 style="font-size:13px; font-weight:800; margin:10px 2px 6px;">Steps</h3>
+          ${steps.map((st, idx) => `<div class="step-card"><div class="step-num">${idx + 1}</div><div class="step-text">${st}</div></div>`).join("")}
+        `;
+        content.querySelector("#closeGModal").addEventListener("click", closeCookModal);
+        content.querySelector("#addGPlan").addEventListener("click", () => {
+          if (!state.customRecipes.some(r => r.id === cid)) {
+            state.customRecipes.push({
+              id: cid, name: m.strMeal, cuisine: m.strArea || "Global", emoji: "🌍",
+              gradient: "linear-gradient(135deg, #7F50CD 0%, #9E77E0 100%)",
+              prepMins: 35, costPerServing: 280, calories: 450, proteinG: 28,
+              proteinType: "Chicken", diets: ["Halal", "Non-Pork"], appliances: ["Stovetop"],
+              tags: [m.strCategory || "Global"], ingredients: ings, steps: steps.length ? steps : ["Follow recipe steps."]
+            });
+          }
+          addToNextSlot(cid); closeCookModal();
+        });
+      } catch (_) {
+        content.innerHTML = `<div class="modal-handle"></div><p style="padding:20px 0; text-align:center; color:var(--danger);">Could not load recipe details.</p><button class="btn btn-outline btn-block" id="closeGErr">Close</button>`;
+        content.querySelector("#closeGErr").addEventListener("click", closeCookModal);
+      }
+    }
+
+    // --- EVENT WIRING ---
+    document.getElementById("wizardNextBtn").addEventListener("click", () => {
+      if (state.wizardStep < 7) { state.wizardStep++; saveState(); renderWizard(); }
+      else finishWizard();
+    });
+    document.getElementById("wizardBackBtn").addEventListener("click", () => {
+      if (state.wizardStep > 1) { state.wizardStep--; saveState(); renderWizard(); }
+    });
+    document.getElementById("wizardSkipBtn").addEventListener("click", finishWizard);
+
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    document.getElementById("onlyFavsChip").addEventListener("click", () => {
+      state.onlyFavs = !state.onlyFavs; saveState(); renderRecs();
+    });
+    document.getElementById("resetRemovedChip").addEventListener("click", () => {
+      state.disliked = []; saveState(); showToast("All recipes restored"); renderAll();
+    });
+    document.getElementById("autoFillPlanBtn").addEventListener("click", () => {
+      autoPopulatePlan(true); showToast("Filled your selected days"); switchTab("plan");
+    });
+    document.getElementById("regeneratePlanBtn").addEventListener("click", () => {
+      autoPopulatePlan(true); showToast("Re-built meal plan"); renderAll();
+    });
+    document.querySelectorAll("#planServingsSeg button").forEach(b => b.addEventListener("click", () => {
+      state.servings = Number(b.dataset.srv); saveState(); renderAll();
+    }));
+
+    document.getElementById("clearCheckedBtn").addEventListener("click", () => {
+      state.checkedGrocery = {}; saveState(); renderGrocery(); updateBadges(); showToast("Cleared checkmarks");
+    });
+    document.getElementById("copyListBtn").addEventListener("click", () => {
+      const txt = buildGroceryShareText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast("Copied!"), () => legacyCopy(txt));
+      } else legacyCopy(txt);
+    });
+    function legacyCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast("Copied!"); } catch (_) { showToast("Copy manually"); }
+      document.body.removeChild(ta);
+    }
+    document.getElementById("shareWhatsAppBtn").addEventListener("click", () => {
+      window.open(`https://wa.me/?text=${encodeURIComponent(buildGroceryShareText())}`, "_blank", "noopener");
+    });
+    document.getElementById("addCustomItemForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("customItemInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      state.customItems.push({ id: `c_${Date.now()}`, name: val, category: document.getElementById("customItemCategory").value });
+      inp.value = ""; saveState(); renderGrocery(); updateBadges(); showToast(`Added ${val}`);
+    });
+
+    document.getElementById("restartWizardBtn").addEventListener("click", () => openWizard(1));
+    document.getElementById("openInstallBtn").addEventListener("click", () => document.getElementById("installModal").classList.add("open"));
+    document.getElementById("closeInstallBtn").addEventListener("click", () => document.getElementById("installModal").classList.remove("open"));
+    document.querySelectorAll(".modal-backdrop").forEach(bg => bg.addEventListener("click", (e) => {
+      if (e.target === bg) { bg.classList.remove("open"); if (bg.id === "cookModal" && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }
+    }));
+
+    document.getElementById("globalSearchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runGlobalSearch(document.getElementById("globalSearchMode").value, document.getElementById("globalSearchInput").value);
+    });
+    document.querySelectorAll("#globalQuickChips [data-gm]").forEach(btn => btn.addEventListener("click", () => {
+      document.getElementById("globalSearchMode").value = btn.dataset.gm;
+      document.getElementById("globalSearchInput").value = btn.dataset.gq.replace(/_/g, " ");
+      runGlobalSearch(btn.dataset.gm, btn.dataset.gq);
+    }));
+
+    // INIT
+    if (state.onboarded) {
+      document.getElementById("wizardScreen").classList.remove("active");
+      document.getElementById("mainShell").classList.add("active");
+      switchTab(state.activeTab || "recs");
+    } else {
+      openWizard(state.wizardStep || 1);
+    }
+  </script>
+</body>
+</html>
